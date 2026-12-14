@@ -1,0 +1,132 @@
+# Filesystems
+
+## Basic commands
+
+Filesystem is a tree-like structure that holds files and directories. Directories are just containers that hold other directories or files.
+Files are just raw binary data organized into bytes. The filesystem starts with a single directory called root directory.
+When opening terminal, you will be placed in some directory. Most commonly it start at "home" directory.
+The **pwd** (print working directory) command prints your current directory.
+
+```bash filename="Terminal" copy
+$ pwd
+/home/user
+```
+
+The output of pwd is a filepath - a string that describes the location of a file or directory on your computer.
+**ls** is list. Command prints the contents of a directory. You can print a list of other directory without moving into it - ls DIRECTORY.
+
+```bash filename="Terminal" copy
+$ ls
+private
+public
+$ ls public
+```
+
+**cd** is change directory. cd .. refers to "the parent directory". You can chain multiple .. together: cd ../..
+
+```bash filename="Terminal" copy
+$ cd user
+$ cd ..
+$ cd ../..
+```
+
+## Absoulte vs Relative Paths
+
+**Relative filepaths** take your current directory into account.
+
+```bash filename="Terminal" copy
+vehicles
+├── cars
+│   ├── fords
+│   │   ├── mustang.txt
+│   │   └── focus.txt
+```
+
+When inside top-level directory, the **relative path** to the mustang.txt file is:
+
+```bash filename="Terminal" copy
+cars/fords/mustang.txt
+```
+
+**Absolute filepath** is a path that starts at the root of the filesystem.
+On Unix-like systems (macOS/Linux)m the root is shown by a forward slash "/".
+So if vehicles was in the root directory then absolute path to mustang.txt would be.
+
+```bash filename="Terminal" copy
+/vehicles/cars/fords/mustang.txt
+```
+
+So if you are inside **fords directory** then
+
+```bash filename="Terminal" copy
+relative path would be:
+mustang.txt
+
+absolute path would be:
+/vehicles/cars/fords/mustang.txt
+```
+
+## Files
+
+**cat** (concatenate) command is used to view the content of a file.
+
+```bash filename="Terminal" copy
+$ cat file1.txt
+Hello from file1.txt!
+```
+
+If you want to print n first lines from a file use **head**
+
+```bash filename="Terminal" copy
+$ head -n 3 file2.txt
+line one from file2.txt
+line two from file2.txt
+line three from file2.txt
+```
+
+If you don't specify a number using the -n flag, it will default to 10.
+
+The **tail** commnad prints the last n lines of a file.
+
+```bash filename="Terminal" copy
+$ tail -n 2 file3.txt
+I am the second last line from a file3.txt
+Hello I am the last line from file3.txt
+```
+
+## More and Less
+
+The **more** and **less** commands let you view the contents of a file, one page (or line) at a time.
+However, less is literally more. Less does everything that more does but more has more features. So you should use **less** instead of **more** if possible.
+less and more are interactive pagers that let you scroll through a file a page at a time:
+
+- spacebar - move down one page,
+- b - move up one page
+- / - search
+- q - quit back to your shell prompt
+
+## Touch
+
+The **touch** command updates the access and modification timestamps of a file. By default, if the specidified file does not exist, touch will create an empty file with the given name.
+This a side-effect, but often it is used to quickly create new empty files.
+
+```bash filename="Terminal" copy
+$ touch my_new_file.txt
+$ touch my_first_new_file.txt my_second_new_file.txt
+```
+
+## Mkdir
+
+**Mkdir** (make directory) command create a new directory inside the current directory. On some systems, directories are called "folders", but it's the same thing.
+
+```bash filename="Terminal" copy
+$ mkdir my_directory
+```
+
+## Move
+
+**Move** command moves a file or directory from one location to another. You can also use it to **rename a file**.
+
+```bash filename="Terminal" copy
+$ mkdir my_directory
+```
