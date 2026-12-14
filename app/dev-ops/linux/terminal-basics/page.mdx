@@ -1,0 +1,28 @@
+# Terminal Basics
+
+**Terminal** (CLI - command line) is a program that emulates a physical terminal. It is a program that lets you type commands into a window on your computer. Which commands you are able to use is determined by the shell.
+Your terminal emulator is just responsible for drawing text on the screen and processing your keystrokes.
+
+**Shell** is a command interpreter - it reads the line you type, works out what you meant, and launches the actual programs on your behalf. If the terminal is the monitor and keyboard, the shell is what's listening on the other end. Shell interpets commands and executes them.
+
+**REPL** - shells are often called "REPLs". Read, Evaulate, Print and Loop. Read the command you type. Evaluate the command by usually running other programms on your computer. Print the output of the command. Loop: give user a prompt so he can do it again.
+
+**Bash** (Bourne Again Shell) is one specific shell, and the default on almost every Linux distribution. macOS ships it too, but since Catalina the default there is zsh. They are programming languages, but they are mostly used for small scripts.
+
+```bash filename="Variables" copy
+$ name="Lane"
+$ echo $name
+Lane
+$ echo Hello $name
+Hello Lane
+```
+
+Check shell history by typing history or use up or down arrows. Ctrl + L is clear command.
+
+```bash filename="History" copy
+$ history
+    1  name="Lane"
+    2  echo $name
+    3  echo Hello $name
+    4  history
+```

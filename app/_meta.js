@@ -3,6 +3,10 @@ const meta = {
     title: "Personal projects 🏆",
     theme: { collapsed: false },
   },
+  backend: {
+    title: "Backend",
+    theme: { collapsed: true },
+  },
   "dev-ops": {
     title: "DevOps",
     theme: { collapsed: true },
@@ -13,10 +17,6 @@ const meta = {
   },
   "system-design": {
     title: "System design",
-    theme: { collapsed: true },
-  },
-  backend: {
-    title: "Backend (Node.js, Nest.js)",
     theme: { collapsed: true },
   },
   typescript: {
