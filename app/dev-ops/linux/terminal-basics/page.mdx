@@ -26,3 +26,252 @@ $ history
     3  echo Hello $name
     4  history
 ```
+
+## Home
+
+In a Unix-like operating systems, a user's home directory is the directory where their personal files are stored. It is also the directory where user starts after logging into the system.
+I recommend doing all of your development work inside home directory. Your home directory is where you want to spend most of your time.
+Other directories are critical to the operating system or other programs. Be careful when working in **/bin**, **/etc**, **/var**, etc.
+
+$HOME enviorment variable contains the absolute path to your home directory.
+
+```bash filename="Terminal" copy
+$ echo $HOME
+/home/user
+```
+
+The ~ character is an alias for your home directory. You can also use cd $HOME.
+
+```bash filename="Terminal" copy
+$ cd ~
+$ cd $HOME
+```
+
+# Basic terminal operations
+
+## Pwd
+
+The **pwd** (print working directory) command prints your current directory.
+
+```bash filename="Terminal" copy
+$ pwd
+/home/user
+```
+
+The output of pwd is a filepath - a string that describes the location of a file or directory on your computer.
+**ls** is list. Command prints the contents of a directory. You can print a list of other directory without moving into it - ls DIRECTORY.
+
+```bash filename="Terminal" copy
+$ ls
+private
+public
+$ ls public
+```
+
+**cd** is change directory. cd .. refers to "the parent directory". You can chain multiple .. together: cd ../..
+
+```bash filename="Terminal" copy
+$ cd user
+$ cd ..
+$ cd ../..
+```
+
+## Absoulte vs Relative Paths
+
+**Relative filepaths** take your current directory into account.
+
+```bash filename="Terminal" copy
+vehicles
+├── cars
+│   ├── fords
+│   │   ├── mustang.txt
+│   │   └── focus.txt
+```
+
+When inside top-level directory, the **relative path** to the mustang.txt file is:
+
+```bash filename="Terminal" copy
+cars/fords/mustang.txt
+```
+
+**Absolute filepath** is a path that starts at the root of the filesystem.
+On Unix-like systems (macOS/Linux)m the root is shown by a forward slash "/".
+So if vehicles was in the root directory then absolute path to mustang.txt would be.
+
+```bash filename="Terminal" copy
+/vehicles/cars/fords/mustang.txt
+```
+
+So if you are inside **fords directory** then
+
+```bash filename="Terminal" copy
+relative path would be:
+mustang.txt
+
+absolute path would be:
+/vehicles/cars/fords/mustang.txt
+```
+
+## Files
+
+**cat** (concatenate) command is used to view the content of a file.
+
+```bash filename="Terminal" copy
+$ cat file1.txt
+Hello from file1.txt!
+```
+
+If you want to print n first lines from a file use **head**
+
+```bash filename="Terminal" copy
+$ head -n 3 file2.txt
+line one from file2.txt
+line two from file2.txt
+line three from file2.txt
+```
+
+If you don't specify a number using the -n flag, it will default to 10.
+
+The **tail** commnad prints the last n lines of a file.
+
+```bash filename="Terminal" copy
+$ tail -n 2 file3.txt
+I am the second last line from a file3.txt
+Hello I am the last line from file3.txt
+```
+
+## More and Less
+
+The **more** and **less** commands let you view the contents of a file, one page (or line) at a time.
+However, less is literally more. Less does everything that more does but more has more features. So you should use **less** instead of **more** if possible.
+less and more are interactive pagers that let you scroll through a file a page at a time:
+
+- spacebar - move down one page,
+- b - move up one page
+- / - search
+- q - quit back to your shell prompt
+
+## Touch
+
+The **touch** command updates the access and modification timestamps of a file. By default, if the specidified file does not exist, touch will create an empty file with the given name.
+This a side-effect, but often it is used to quickly create new empty files.
+
+```bash filename="Terminal" copy
+$ touch my_new_file.txt
+$ touch my_first_new_file.txt my_second_new_file.txt
+```
+
+## Mkdir
+
+**Mkdir** (make directory) command create a new directory inside the current directory. On some systems, directories are called "folders", but it's the same thing.
+
+```bash filename="Terminal" copy
+$ mkdir my_directory
+```
+
+## Move
+
+**Move** command moves a file or directory from one location to another. You can also use it to **rename a file**.
+
+Renaming a file:
+
+```bash filename="Terminal" copy
+$ mv draft.md fina.md
+```
+
+Moving a file from the current directoryto another nested directory:
+
+```bash filename="Terminal" copy
+$ mv report.csv archives/report.csv
+```
+
+If you don't want to rename the file and you're just moving it to a different directory, you can omit the filename:
+
+```bash filename="Terminal" copy
+$ mv photo.png images/
+or
+$ mv worldbanc/public/products/credit_cards/shortterm.txt worldbanc/public/products/cds/
+```
+
+## Remove
+
+**Rm** (remove) deletes a file.
+
+```bash filename="Terminal" copy
+$ rm some_file.txt
+```
+
+**-r** flag deletes a directory and all of its contents recursively.
+
+```bash filename="Terminal" copy
+$ rm -r some_directory
+```
+
+# Copy
+
+**cp** copy command. Coppies a file from one location to another.
+
+```bash filename="Terminal" copy
+$ cp source_file.txt destination/
+```
+
+You can also copy a directory and all of its contents recursively by adding the -r flag
+
+```bash filename="Terminal" copy
+$ cp -r my_dir new_dir
+```
+
+## Grep
+
+**grep** (g regular expression print) command allows you to search for text in files.
+
+To search for the word "hello" in the file words.txt, we can run:
+
+```bash filename="Terminal" copy
+$ grep "hello" words.txt
+$ grep "CRITICAL" worldbanc/private/logs/2024-01-10.log
+```
+
+WARNING! It's a case-sensitive search, so it will only match **hello**, not **HELLO** or **Hello** etc.
+
+You can also search multiple files at once.
+
+```bash filename="Terminal" copy
+$ grep "hello" file1.txt file2.txt
+```
+
+Recursive search - you can also search an entire directory, including all subdirectories.
+For example, to search for the word "hello" in the current directory and all subdirectories:
+
+```bash filename="Terminal" copy
+$ grep -r "hello" .
+```
+
+The **.** is a special alias for the current directory.
+
+## Find
+
+**find** command is a tool for finding files and directories by their name.
+
+Let's say your current directory contains a **music** directory. To search it and all its subdirectories for a file name **thunderstruck.mp3**, use the **-name** flag:
+
+```bash filename="Terminal" copy
+$ find music -name thunderstruck.mp3
+music/rock/thunderstruck.mp3
+```
+
+Pattern Search. The **\*** wildcard mathes any number of characters. To find names that end in **.mp3**, put a **\*** before **mp3**:
+
+```bash filename="Terminal" copy
+$ find music -name "*.mp3"
+music/rock/thunderstruck.mp3
+music/jazz/take-five.mp3
+```
+
+To find names that contain **thunder** anywhere, put a **\*** on each side:
+
+```bash filename="Terminal" copy
+$ find music -name "*thunder*"
+music/rock/thunderstruck.mp3
+music/sounds/rolling-thunder.wav
+```

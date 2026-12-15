@@ -1,6 +1,6 @@
 const meta = {
   linux: {
-    title: "linux",
+    title: "Linux",
     theme: { collapsed: false },
   },
 };
