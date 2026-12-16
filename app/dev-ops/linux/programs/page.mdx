@@ -1,0 +1,337 @@
+# Programs
+
+A program is a set of instructions that a computer can execute.
+An "executable" is just a file that contains a program.
+
+There are two types of programs:
+
+- compiled programs
+- interpreted programs
+
+## Compiled programs
+
+A compiled program is a program that has been converted from human-readable source code into machine code (binary). Machine code is a set of instructions that a computer can execute directly: your computer's CPU is hardware that's been designed to execute machine code. Examples: Go, C, C++, Rust.
+
+```cpp filename="Example.cpp" copy
+#include <iostream>
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    std::cout << "Hello! 2 + 3 = " << add(2, 3) << "\n";
+    return 0;
+}
+```
+
+### How a compiler works
+
+A CPU is very dumb. It knows a few hundred tricks - "add these two numbers", "copy this to there", "jump to that spot" - and it only recognizes them as **numbers**, not words. The word `add` means nothing to it.
+
+So a compiler is a **translator**. You give it a letter written in C++, and it gives back the same instructions written in CPU-numbers. It does this in four stages, and each stage does one small job.
+
+#### 1. Preprocessor - the copy-paste robot
+
+The first stage only handles the lines starting with `#`. When it sees `#include` it finds that file and **pastes the entire contents in**, then pastes in everything those files include, and so on.
+
+This is the step that surprises people. The 10-line program above becomes:
+
+```bash filename="Terminal" copy
+$ clang++ -E Example.cpp -o Example.ii
+$ wc -l Example.ii
+   59353 Example.ii
+```
+
+Ten lines became over 59 thousand, because `iostream` drags in a mountain of other files. This is a big part of why C++ is slow to compile.
+
+#### 2. Compiler - the real translator
+
+This stage reads that huge file and writes out **assembly**. Assembly is the CPU's instruction set written with short words instead of numbers, so that humans can read it.
+
+```bash filename="Terminal" copy
+$ clang++ -S Example.cpp -o Example.s
+```
+
+Here is the `add` function, actually translated:
+
+```asm filename="Example.s"
+__Z3addii:
+    sub  sp, sp, #16        ; make a little scratch space
+    str  w0, [sp, #12]      ; store the first number (a)
+    str  w1, [sp, #8]       ; store the second number (b)
+    ldr  w8, [sp, #12]      ; load a back out
+    ldr  w9, [sp, #8]       ; load b back out
+    add  w0, w8, w9         ; add them, result goes in w0
+    add  sp, sp, #16        ; give the scratch space back
+    ret                     ; go back to whoever called me
+```
+
+That is `return a + b;` spelled out in baby steps. **Registers** (`w0`, `w8`, `w9`) are a handful of tiny named slots inside the CPU, and they are the only place it can actually do arithmetic. Notice the calling convention falls out of this: the first argument arrives in `w0`, and the answer is handed back in `w0`.
+
+This stage is also where optimization happens. With the `-O2` flag the compiler notices all that storing and loading is pointless and collapses the whole function to two instructions.
+
+#### 3. Assembler - words to numbers
+
+Now each assembly line is swapped for its number. Mostly one line in, one number out.
+
+```bash filename="Terminal" copy
+$ clang++ -c Example.s -o Example.o
+$ objdump -d Example.o
+```
+
+The same function again, with the numbers next to the words:
+
+```asm filename="Terminal"
+   0: d10043ff      sub  sp, sp, #0x10
+   4: b9000fe0      str  w0, [sp, #0xc]
+   8: b9000be1      str  w1, [sp, #0x8]
+   c: b9400fe8      ldr  w8, [sp, #0xc]
+  10: b9400be9      ldr  w9, [sp, #0x8]
+  14: 0b090100      add  w0, w8, w9
+  18: 910043ff      add  sp, sp, #0x10
+  1c: d65f03c0      ret
+```
+
+The left column is the address, the middle column is **the actual machine code**. So `add w0, w8, w9` _is_ the number `0b090100`. On ARM64 every instruction is exactly 4 bytes, which is why the addresses count up 0, 4, 8, c.
+
+#### 4. Linker - the gluer
+
+Your file is not enough on its own. `std::cout` is not in your code, it lives in a library that somebody else compiled years ago. The linker finds every missing piece, glues them together, adds a header saying "this is a runnable program, start at this address", and writes **one final file**.
+
+```bash filename="Terminal" copy
+$ clang++ Example.o -o example
+$ ./example
+Hello! 2 + 3 = 5
+```
+
+### Does compiling create a new file?
+
+Yes, and normally **several** - you just never see them. Each stage writes a file and hands it to the next one. When you run `clang++ Example.cpp -o example` the intermediate files are created in a temporary directory and deleted automatically. Forcing them to stay gives:
+
+```bash filename="Terminal" copy
+$ ls -l
+     152  Example.cpp     # source
+ 2899474  Example.ii      # after copy-paste
+   51610  Example.s       # assembly
+   10088  Example.o       # machine code, not runnable yet
+   38568  example         # the final program
+```
+
+Notice that `Example.o` is **smaller** than the final program. Gluing in the library parts made it grow again.
+
+### Is a binary just ones and zeros?
+
+Literally yes. Hex numbers are only a compact way of writing bits. The instruction `add w0, w8, w9` is `0b090100`, which is exactly these 32 bits:
+
+```text filename="One instruction"
+00001011 00001001 00000001 00000000
+|------| |------| |------|
+ this is  which    which
+ an add   register register
+```
+
+Different chunks of those 32 bits mean "this is an addition", "read from w8", "read from w9", "write the result to w0". The CPU has physical wiring that reacts to each chunk.
+
+But "just ones and zeros" undersells one thing: the file also has **structure**. These are the first bytes of the compiled program:
+
+```bash filename="Terminal" copy
+$ xxd -l 16 example
+00000000: cffa edfe 0c00 0001 0000 0000 0200 0000
+```
+
+Those first four bytes, `cffa edfe`, are a **magic number** - a fixed marker meaning "I am a Mach-O executable for 64-bit Apple hardware". That is how the operating system knows this file is a program and not a JPEG.
+
+It is also why a compiled program is not portable. Build the same source on Linux and the magic number is `7f45 4c46` instead, which spells `\x7fELF`. macOS will refuse to run it even on identical hardware.
+
+## Interpreted programs
+
+An interpreted program is a program that is executed by another program. The program that executes the interpreted program is called an interpreter. Examples: Python, JavaScript and Ruby.
+Typically interpreted as they run, which means your computer needs to have the interpreter installed to run the program.
+
+Shell script files **.sh** are interpreted by the shell program.
+
+## which command
+
+**which** command tells the location of an installed command line program. sh is shell program.
+
+```bash filename="Terminal" copy
+$ which sh
+bin/sh
+```
+
+If you were to **cat /bin/sh**, you wouldn't see readable text. You'd see a screen full of garbage. That's because your sh program is a compiled executable, probably written in C. The raw machine code isn't meant for human eyes.
+However if you did cat with a file with **.sh** extension (shell program) you would see commands that will be interpreted and run by the **sh** program.
+
+## Executables
+
+Executable files are just files where the data stored inside is a program that you can run on your computer.
+
+Files with a .sh extension are shell scripts. They're just text files that contain shell commands. You can run a file in your shell by typing its filepath:
+
+```bash filename="Terminal" copy
+$ mydir/program.sh
+```
+
+If the program is in the current directory (in this example, the mydir directory), you need to prefix it with ./ to run it:
+
+```bash filename="Terminal" copy
+$ ./program.sh
+```
+
+But why do we need this? As far as file paths go, ./program.sh and program.sh are the same. The dot (.) is an alias for the current directory. We need the prefix when running executables so that the shell knows we're trying to run a file from a file path, not an installed command like ls, mkdir, chmod, etc.
+
+## Shebang
+
+As we talked about before, you can run any executable file by typing its file path into your shell.
+
+```bash filename="Terminal" copy
+$ bin/genids.sh
+```
+
+This works out for files that are compiled executables. But what about script that need to be interprested by another program?
+The computer needs to be told what program (interpreter) to use to interpret the file.
+
+A **shebang** is a special line at the top of a script that tells you shell which program to use to execute the file.
+
+The format of a shebang is:
+
+```bash filename="Some file with a program" copy
+#! interpreter [optional-arg]
+```
+
+For example, if your script is a Python script and you want to use Python 3, your shebang might look like this:
+
+```bash filename="Python3 shebang" copy
+#!/usr/bin/python3
+```
+
+This tells the system to use the Python 3 interpreter located at /usr/bin/python3 to run the script.
+
+## Bourne Shell
+
+- If you're using Ubuntu on WSL, you're probably running a **Bash** shell.
+- If you're using macOS, you're probably running a **Zsh** shell.
+
+The difference between the 3 shells you're likely to encounter:
+
+- **sh**: Originally the Bourne shell, which helped shape the POSIX shell standard. It's very basic and doesn't have many quality-of-life features.
+- **bash**: The Bourne Again shell. This is the most popular shell on Linux. It builds on sh, but also has a lot of extra features.
+- **zsh**: The Z shell. This is the most popular shell on macOS. Like bash, it does what sh can do, but also has a lot of extra features.
+
+Both zsh and bash are "sh-compatible" shells, meaning they can run .sh scripts, but they also have extra features that generally make them more pleasant to use.
+**bash** and **zsh** are a superset of **sh**. They can do anything **sh** can do and more.
+
+## Environment Variables
+
+You can create local variables in you shell like this:
+
+```bash filename="Terminal" copy
+$ name="Lane"
+$ echo $name
+Lane
+```
+
+There is another type of a variable called environment variable. **They are available to all your programs that you run in your shell.**
+
+You can view all of the environment variables that are currently set in your shell with the env command.
+
+```bash filename="Terminal" copy
+$ env
+HOME=/home/user
+PATH=/usr/bin:/bin
+PWD=/home/user
+OLDPWD=/
+SHELL=/bin/bash
+TERM=xterm-256color
+USER=user
+```
+
+### Export
+
+To set a variable for your current shell session, use the export command (it won't persist if you close the terminal):
+
+```bash filename="Terminal" copy
+$ export NAME="Lane"
+$ echo $name
+Lane
+```
+
+Programs and script you run in your shell can also use that variable. For example,
+if we have a script called **introduce.sh** with the following contents:
+
+```bash filename="introduce.sh" copy
+#!/bin/sh
+echo "Hi I'm $NAME"
+```
+
+We can run it and it will use the NAME environment variable we set earlier:
+
+```bash filename="Terminal" copy
+$ ./introduce.sh
+Hi I'm Lane
+```
+
+### Unset
+
+You can use the unset command to remove an environment variable from your current shell session:
+
+```bash filename="Terminal" copy
+$ unset NAME
+```
+
+## PATH
+
+There are **environment variables** that are sort of "built-in" to your shell.
+By "built-in" I just mean that different programs and parts of your system know about them and use them. The PATH variable is one of those.
+
+If it weren't for the PATH, you'd have to remember the filesystem path of every executable you wanted to run in your shell. Instead of just running **ls**, you'd have to run **/bin/ls** (or whatever the location of the ls executable is on your system).
+
+The PATH variable is a list of directories that your shell will look into when you try to run a command. If you type ls, your shell will look in each directory listed in your PATH variable for an executable called ls. If it finds one, it will just run it. If it doesn't, it will give you an error like: "command not found."
+
+The PATH variable resetes every time you close or open terminal, but it gets rebuilt everytime.
+
+```bash filename="Terminal" copy
+$ echo $PATH
+/usr/bin:/bin
+```
+
+The two lists of directories are separated by colons **:**. This means shell will look for executables in two places:
+
+- /usr/bin
+- /bin
+
+A more realistic path output is:
+
+```bash filename="Terminal" copy
+$ echo $PATH
+/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+```
+
+Which means your shell will use all these directories to look for executables:
+
+- /usr/local/bin
+- /usr/bin
+- /bin
+- /usr/sbin
+- /sbin
+
+### Change Your PATH
+
+A common problem you'll run into when installing programs via the terminal is that after installing, you try to run the program and get an error like this:
+
+```bash filename="Terminal" copy
+$ my-new-program
+-bash: my-new-program: command not found
+```
+
+⚠️ Nine times out of ten, it's because the program is installed in a directory that's not in your PATH variable. ⚠️
+Oftentimes when you install a program using the CLI, it will print a message during the installation process that tells you where the executable was installed. Don't let your eyes glaze over when your terminal prints important messages!
+
+To add a directory to your PATH without overwriting all of the existing directories, use the export command and reference the existing PATH variable:
+
+```bash filename="Terminal" copy
+$ export PATH="$PATH:/some/new/directory"
+```
+
+Inside the double quotes, the shell expands $PATH to its current value, then joins it directly to :/some/new/directory.
