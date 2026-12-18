@@ -334,4 +334,16 @@ To add a directory to your PATH without overwriting all of the existing director
 $ export PATH="$PATH:/some/new/directory"
 ```
 
+Add **$HOME/worldbanc/private/bin** directory to the end of your **PATH**
+
+```bash filename="Terminal" copy
+$ echo $HOME
+/home/user
+$ echo $PATH
+/usr/bin:/bin
+$ cd ~
+$ export PATH="$PATH:/home/user/worldbanc/private/bin"
+# now you can run programs from /home/user/worldbanc/private/bin
+```
+
 Inside the double quotes, the shell expands $PATH to its current value, then joins it directly to :/some/new/directory.

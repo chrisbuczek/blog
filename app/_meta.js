@@ -19,6 +19,10 @@ const meta = {
     title: "System design",
     theme: { collapsed: true },
   },
+  "network-engineering": {
+    title: "Network engineering",
+    theme: { collapsed: true },
+  },
   typescript: {
     title: "TypeScript",
     theme: { collapsed: true },

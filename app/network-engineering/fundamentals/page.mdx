@@ -1,0 +1,29 @@
+# Filesystem
+
+## Linux FileSystem Hierarchy Standard
+
+Filesystem is a tree-like structure that holds files and directories. Directories are just containers that hold other directories or files.
+Files are just raw binary data organized into bytes. The filesystem starts with a single directory called root directory.
+When opening terminal, you will be placed in some directory. Most commonly it start at "home" directory.
+
+```bash filename="Terminal" copy
+/ - the root directory, every other path starts here
+/bin/ - essential user command binaries
+/boot/ - files needed to boot the system, including the kernel
+/dev/ - device files representing hardware and virtual devices
+/etc/ - host-specific system configuration files
+/home/ - personal directories for regular users - MOST COMMONLY YOU START HERE
+/lib/ - shared libraries needed by the binaries in /bin and /sbin
+/media/ - mount point for removable media like USB drives
+/mnt/ - mount point for temporarily mounted filesystems
+/opt/ - self-contained add-on software packages
+/sbin/ - essential binaries for system administration
+/srv/ - data served by this machine, such as web or FTP files
+/tmp/ - temporary files, often cleared on reboot
+/usr/ - read-only user programs, libraries and shared data
+/var/ - variable data that grows over time, such as logs and caches
+/root/ - home directory of the root user
+/proc/ - virtual directory exposing running processes and kernel info
+/sys/ - virtual directory exposing kernel devices and drivers
+/run/ - runtime data for running processes, wiped on every boot
+```

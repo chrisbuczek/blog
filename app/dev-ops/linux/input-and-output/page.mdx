@@ -1,0 +1,166 @@
+# Input/Output
+
+## Help
+
+By convention, most production-ready CLI tools have a "help" option that prints information about how to use the tool. It's usually accessed with one of the following:
+
+- --help (flag)
+- -h (flag)
+- help (first positional argument)
+
+The "help" output is often easier to parse than a full man page. It's usually more of a quick start guide than a full manual.
+
+```bash filename="Terminal" copy
+$ grep --help
+```
+
+## Flags
+
+Some commands accept flags.
+
+Show a "long" listing of files:
+
+```bash filename="Terminal" copy
+$ ls -l
+```
+
+Show "all" files, even the hidden ones:
+
+```bash filename="Terminal" copy
+$ ls -a
+```
+
+You can also combine many flags:
+
+```bash filename="Terminal" copy
+$ ls -al
+```
+
+Wordcount with byte **c**ount to count the number of bytes in the pr_ideas.txt file.
+
+```bash filename="Terminal" copy
+$ wc worldbanc/public/pr_ideas.txt -c
+1098 worldbanc/public/pr_ideas.txt
+```
+
+Move **key.txt** from **worldbanc/public/** to **worldbanc/private/**:
+
+```bash filename="Terminal" copy
+$ cd worldbanc/public
+$ mv key.txt ../private/key.txt
+```
+
+## Exit codes
+
+Exit codes (sometimes called "return codes" or "status codes") are how programs communicate back whether they ran successfully or not.
+0 is the exit code for success. Any other exit code is an error. 9 times out of 10, if a non-zero exit code is returned (meaning an error) it will be 1, which is the "catch-all" error code.
+
+### Printing Exit Codes
+
+In a shell, you can access the exit code of the last program you ran with the question mark variable ($?):
+
+```bash filename="Terminal" copy
+$ cat greeting.txt
+General Kenobi!
+$ echo $?
+0
+```
+
+### Running Commands Conditionally
+
+You can run multiple commands on a single line by separating them with a semicolon (;):
+
+```bash filename="Terminal" copy
+$ command1 ; command2
+```
+
+If you only want the second command to run when the first command succeeds (exit code 0), use &&:
+
+```bash filename="Terminal" copy
+$ command1 && command2
+```
+
+## Standard Output
+
+"Standard Output", usually called "standard out" or stdout, is the default place where programs print their output. It's just a stream of data that prints to your terminal, but we'll talk later about how it can be redirected to other places.
+
+```bash filename="Terminal" copy
+$ print("Hello world")
+Hello world
+$ echo "Hello world 2"
+Hello world 2
+```
+
+## Standard Error
+
+Standard Error, usually called stderr, is a data stream just like standard output, but is intended to be used for error messages.
+
+## Redirecting Streams
+
+You can redirect **stdout** and **stderr** to different places using the **>** and **2>** operators.
+**>** redirects **stdout**, and **2>** redirects **stderr**.
+
+Redirect **stdout** to a File:
+
+```bash filename="Terminal" copy
+$ echo "Hello world" > hello.txt
+$ cat hello.txt
+Hello world
+```
+
+Redirect **stderr** to a File:
+
+```bash filename="Terminal" copy
+$ cat thisfiledoesnotexist.txt 2> error.txt
+$ error.txt
+cat: thisfiledoesnotexist.txt: No such file or directory
+```
+
+## Standard In
+
+"Standard Input", usually called "standard in" or stdin, is the default place where programs read their input. It's just a stream of data that programs can read from as they run.
+
+All major programming languages provide a simple way to read from stdin. In Python, it's the input function:
+
+```Python3 filename="Terminal" copy
+name = input("What is your name? ")
+print("Hello,", name)
+```
+
+### Redirecting Input
+
+The < operator redirects a file into a program's stdin. For example, to feed the contents of a file called input.txt into the "word count" program, you can run:
+
+```bash filename="Terminal" copy
+$ wc < input.txt
+```
+
+⚠️ This is not the same:
+
+```bash filename="Terminal" copy
+$ wc input.txt
+```
+
+In wc input.txt, the wc program is accepting a filepath string as an argument, and it opens the file itself.
+In wc < input.txt, the wc program doesn't know anything about the file, the file's contents are just being sent to the program's stdin, and it reads from there.
+
+The worldbanc/private/bin/worldbanc.sh program reads a name and email from stdin. The worldbanc/answers.txt file contains a name and an email, one per line.
+Feed answers.txt into the worldbanc.sh program through stdin.
+
+```bash filename="Terminal" copy
+$ worldbanc/private/bin/worldbanc.sh < worldbanc/answers.txt
+```
+
+## Piping
+
+You can pipe the output of one program into the input of another program.
+
+The pipe operator is |. The pipe operator takes the stdout of the program on the left and "pipes" it into the stdin of the program on the right.
+
+```bash filename="Terminal" copy
+$ echo "Have you heard the tragedy of Darth Plagueis the Wise?" | wc -w
+10
+```
+
+echo command sends "Have you heard the tragedy of Darth Plagueis the Wise?" to stdout.
+However, instead of that text being sent to your terminal, the pipe operator pipes it into the wc (word count) command. The wc command counts the number of words in the input it receives. The -w flag tells wc to only count words.
